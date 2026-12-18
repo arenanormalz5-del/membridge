@@ -1,4 +1,4 @@
-name: Build MemBridge iOS dylib
+name: Build MemBridge v2 iOS dylib
 
 on:
   push:
@@ -16,14 +16,20 @@ jobs:
         run: |
           SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
           mkdir -p build
-          clang++ -std=c++20 -O2 -Wall -Wextra \
+          clang++ -std=c++20 -O2 -fobjc-arc -Wall -Wextra -Wno-unused-parameter \
             -arch arm64 \
             -isysroot "$SDK_PATH" \
             -miphoneos-version-min=15.0 \
             -dynamiclib \
             -install_name "@rpath/MemBridge.dylib" \
             -framework Foundation \
-            src/membridge.mm \
+            -framework UIKit \
+            -framework CoreGraphics \
+            src/mem_engine.mm \
+            src/il2cpp_bridge.mm \
+            src/ce_server.mm \
+            src/http_server.mm \
+            src/hud_overlay.mm \
             -o build/MemBridge.dylib
           file build/MemBridge.dylib
           ls -lh build/MemBridge.dylib
@@ -31,5 +37,5 @@ jobs:
       - name: Upload MemBridge.dylib artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MemBridge-dylib
+          name: MemBridge-v2-dylib
           path: build/MemBridge.dylib
